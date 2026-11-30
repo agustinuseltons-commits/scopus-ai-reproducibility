@@ -1,0 +1,4 @@
+field,value
+data_status,EXAMPLE
+query,"TITLE-ABS-KEY(""artificial intelligence"") AND PUBYEAR > 2019 AND PUBYEAR < 2026 AND DOCTYPE(ar)"
+retrieved_on,not retrieved

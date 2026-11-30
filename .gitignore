@@ -1,0 +1,53 @@
+# ------------------------------------------------------------
+# Real data must never enter this repository.
+# This is a synthetic-data-only project.
+# ------------------------------------------------------------
+# Raw Scopus exports stay on your computer
+data/raw/
+data/private/
+data/**/*scopus*export*
+data/**/*Scopus*export*
+data/**/*.xlsx
+data/**/*.xls
+data/**/*.ris
+data/**/*.bib
+data/**/*.png
+data/**/*.jpg
+data/**/*.jpeg
+
+# ------------------------------------------------------------
+# R session files
+# ------------------------------------------------------------
+.Rhistory
+.RData
+.Rproj.user/
+.Ruserdata
+
+# ------------------------------------------------------------
+# renv: commit renv.lock, .Rprofile, renv/activate.R, renv/settings.json;
+# the package library itself is rebuilt with renv::restore()
+# ------------------------------------------------------------
+renv/library/
+renv/local/
+renv/cellar/
+renv/lock/
+renv/python/
+renv/sandbox/
+renv/staging/
+
+# ------------------------------------------------------------
+# Knitting by hand (Knit button) leaves these next to the Rmd;
+# run_all.R writes the report to results/ instead
+# ------------------------------------------------------------
+code/*.html
+code/*_files/
+code/*_cache/
+code/*.knit.md
+code/*.utf8.md
+
+# ------------------------------------------------------------
+# Operating-system clutter
+# ------------------------------------------------------------
+.DS_Store
+**/.DS_Store
+Thumbs.db

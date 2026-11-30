@@ -1,0 +1,455 @@
+---
+title: "Mapping Artificial Intelligence Research Across Scopus Subject Areas, 2020–2025"
+author: "Agustinus Elton Sesa"
+date: "Rendered on `r format(Sys.Date(), '%Y-%m-%d')`"
+output:
+  html_document:
+    toc: true
+    toc_depth: 2
+    theme: readable
+params:
+  # Paths are relative to this file's folder (code/). run_all.R passes
+  # absolute paths, so the report works no matter where it is started from.
+  year_file: "../data/year_totals.csv"
+  subject_file: "../data/subject_totals.csv"
+  info_file: "../data/search_info.csv"
+  functions_file: "validate_data.R"
+  output_dir: "../results"
+  start_year: 2020
+  end_year: 2025
+  # This is a synthetic-data-only repository: keep this TRUE.
+  require_example: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  message = FALSE,
+  warning = TRUE,
+  # Use the ragg device explicitly so figures look the same on every
+  # machine (otherwise the device depends on what happens to be installed)
+  dev = "ragg_png"
+)
+
+library(ggplot2)
+library(knitr)
+library(scales)
+library(ragg)
+
+# Import and validation functions (shared with run_all.R)
+if (!file.exists(params$functions_file)) {
+  stop("Validation functions not found: ", params$functions_file,
+       "\nCurrent working directory: ", getwd(), call. = FALSE)
+}
+source(params$functions_file, local = TRUE)
+
+start_year <- as.integer(params$start_year)
+end_year <- as.integer(params$end_year)
+year_span <- paste0(start_year, "–", end_year)
+
+# Import and validate all inputs before anything else runs.
+# Any problem stops the render with a message naming the file to fix.
+validated <- validate_all(
+  year_file       = params$year_file,
+  subject_file    = params$subject_file,
+  info_file       = params$info_file,
+  start_year      = start_year,
+  end_year        = end_year,
+  require_example = params$require_example
+)
+
+search_info <- validated$info$table
+is_example <- validated$info$is_example
+retrieved_on <- validated$info$retrieved_on
+search_query <- validated$info$query
+
+source_note <- if (is_example) {
+  "Source: Example data (not real Scopus results)"
+} else {
+  "Source: Scopus search results (manually transcribed)"
+}
+
+figure1_subtitle <- if (is_example) {
+  paste("Example data,", year_span)
+} else {
+  paste("Scopus-indexed articles,", year_span)
+}
+
+figure2_subtitle <- if (is_example) {
+  paste("Example data,", year_span)
+} else {
+  paste("AI-related articles,", year_span)
+}
+```
+
+```{r data-notice, echo=FALSE, results='asis'}
+if (is_example) {
+  cat("**Note: this version uses example data. All counts and subject-area",
+      "names are invented to demonstrate the workflow; they are not Scopus",
+      "results and must not be interpreted as findings.**\n")
+}
+```
+
+# 1. Introduction
+
+This descriptive analysis examines the distribution of
+artificial intelligence (AI) publications across Scopus
+subject areas between `r start_year` and `r end_year`.
+
+The research question is:
+
+**Which Scopus subject areas have the highest number of
+publications related to artificial intelligence?**
+
+The analysis uses aggregate publication counts: one total per
+year and one total per subject area.
+
+# 2. Data Collection
+
+The search was designed for articles published between `r start_year` and
+`r end_year`, using the following Scopus query:
+
+```{r search-query, echo=FALSE, comment=""}
+cat(strwrap(search_query, 60), sep = "\n")
+```
+
+```{r data-description, echo=FALSE, results='asis'}
+if (is_example) {
+  cat("The files in `data/` contain **example values** with the same",
+      "structure as the study data. No Scopus results are included.\n")
+} else {
+  cat("The data were retrieved from Scopus on ", retrieved_on, ". ",
+      "Both datasets were manually transcribed from screenshots of Scopus ",
+      "search results; they are not official CSV exports. The annual counts ",
+      "were cross-checked against the Scopus year export.\n", sep = "")
+}
+```
+
+# 3. Data Import
+
+The three CSV files were imported and validated in the setup chunk by
+`validate_all()` from `code/validate_data.R`. That ensures the report stops
+before any output is produced if an input is missing or malformed.
+All columns are read as text first and converted only after checking
+that each value is valid.
+
+```{r import-data}
+years <- validated$years        # sorted chronologically
+subjects <- validated$subjects  # sorted from largest to smallest
+
+cat("Annual publication data:\n")
+print(years, row.names = FALSE)
+
+cat("\nSubject-area publication data:\n")
+print(subjects, row.names = FALSE)
+
+cat("\nSearch information:\n")
+print(search_info, row.names = FALSE)
+```
+
+# 4. Data Validation
+
+Every check below has already passed; if any had failed, the report would
+have stopped with a message naming the file and the problem.
+
+| File | Check |
+|---|---|
+| all | File exists; column names match exactly; at least one data row; no missing values |
+| `search_info.csv` | Fields `data_status`, `query`, `retrieved_on` present once each |
+| `search_info.csv` | `data_status` is exactly `EXAMPLE` or `REAL`; must be `EXAMPLE` in this synthetic-data-only repository |
+| `search_info.csv` | Example data must have `retrieved_on = not retrieved`; query is not empty |
+| `year_totals.csv` | Four-digit years; no duplicates; exactly one row per year, `r year_span` |
+| both count files | Counts are positive whole numbers (no commas, decimals or text) |
+| `subject_totals.csv` | Subject areas unique (case-insensitive) |
+| `subject_totals.csv` | Example data uses only placeholder names `Example field <letter>` |
+| `subject_totals.csv` | No subject area exceeds the total number of articles |
+
+```{r validation}
+total_articles <- validated$total_articles
+
+cat("Data status:", validated$info$data_status, "\n")
+cat("Annual observations:", nrow(years), "\n")
+cat("Subject areas:", nrow(subjects), "\n")
+cat("Total publications:", total_articles, "\n")
+
+cat("\nSearch query:\n")
+cat(search_query, "\n")
+```
+
+# 5. Descriptive Statistics
+
+```{r descriptive-statistics}
+# Summary of annual publication counts
+
+annual_summary <- data.frame(
+  Statistic = c(
+    "Total publications",
+    "Average annual publications",
+    "Minimum annual publications",
+    "Maximum annual publications",
+    "Number of years"
+  ),
+  Value = c(
+    sum(years$documents),
+    round(mean(years$documents), 1),
+    min(years$documents),
+    max(years$documents),
+    nrow(years)
+  )
+)
+
+knitr::kable(
+  annual_summary,
+  caption = paste("Summary of AI Publications,", year_span)
+)
+```
+
+# 6. Table 1: Publications by Subject Area
+
+One article may be assigned to more than one Scopus
+subject area. Therefore, subject-area percentages
+may add up to more than 100 percent.
+
+```{r table1, results='asis'}
+# Subject-area data are required and were validated in setup,
+# so Table 1 is always built.
+table1 <- subjects
+
+table1$percent_of_articles <- round(
+  100 * table1$documents / total_articles,
+  1
+)
+
+cat("
+<style>
+.table1 { width: 100%; border-collapse: collapse; margin: 20px 0;
+  font-family: Arial, Helvetica, sans-serif; font-size: 15px; color: #202020; }
+.table1 caption { caption-side: top; text-align: left; font-size: 30px;
+  font-weight: bold; color: #172B4D; padding-bottom: 12px; }
+.table1 th, .table1 td { padding: 7px 10px; }
+.table1 th { border-bottom: 2px solid #172B4D; }
+.table1 td { border-bottom: 1px solid #E0E0E0; }
+</style>
+")
+
+print(
+  knitr::kable(
+    table1,
+    format = "html",
+    table.attr = 'class="table1"',
+    col.names = c(
+      "Subject Area",
+      "Number of Articles",
+      "Percent of Articles (%)"
+    ),
+    caption = "Table 1. AI Publications by Scopus Subject Area",
+    row.names = FALSE,
+    format.args = list(big.mark = ",")
+  )
+)
+```
+
+# 7. Figure 1: Annual Publication Trends
+
+```{r figure1, fig.width=10, fig.height=6.5, dpi=300, fig.retina=1, out.width="100%"}
+figure1 <- ggplot(years, aes(x = year, y = documents)) +
+  geom_line(colour = "#2166AC", linewidth = 1.3) +
+  geom_point(colour = "#2166AC", size = 3.8) +
+  geom_text(
+    aes(label = scales::comma(documents)),
+    hjust = 0.85, vjust = -1.1, size = 4,
+    fontface = "bold", colour = "#202020"
+  ) +
+  scale_x_continuous(breaks = start_year:end_year, expand = expansion(add = 0.5)) +
+  scale_y_continuous(
+    labels = scales::comma,
+    limits = c(0, NA),
+    expand = expansion(mult = c(0, 0.14))
+  ) +
+  labs(
+    title = "Figure 1. Annual AI Publications",
+    subtitle = figure1_subtitle,
+    x = "Publication Year",
+    y = "Number of Articles",
+    caption = source_note
+  ) +
+  theme_minimal(base_size = 14) +
+  theme(
+    plot.title.position = "plot",
+    plot.title = element_text(size = 18, face = "bold", colour = "#172B4D",
+                              margin = margin(b = 6)),
+    plot.subtitle = element_text(size = 13, colour = "#404040",
+                                 margin = margin(b = 16)),
+    axis.text = element_text(size = 11, colour = "#202020"),
+    axis.title.x = element_text(size = 12, face = "bold",
+                                margin = margin(t = 12)),
+    axis.title.y = element_text(size = 12, face = "bold",
+                                margin = margin(r = 12)),
+    plot.caption.position = "plot",
+    plot.caption = element_text(size = 9, colour = "#404040", hjust = 0,
+                            margin = margin(t = 12)),
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor = element_blank(),
+    panel.grid.major.y = element_line(colour = "#E0E0E0", linewidth = 0.4),
+    plot.background = element_rect(fill = "white", colour = NA),
+    plot.margin = margin(20, 28, 16, 20)
+  )
+
+figure1
+```
+
+# 8. Figure 2: Top 10 Subject Areas
+
+```{r figure2, fig.width=10, fig.height=6.5, dpi=300, fig.retina=1, out.width="100%"}
+top10 <- head(table1, 10)
+
+figure2 <- ggplot(
+  top10,
+  aes(x = documents, y = reorder(subject_area, documents))
+) +
+  geom_col(fill = "#2166AC", width = 0.65) +
+  scale_x_continuous(
+    labels = scales::comma,
+    expand = expansion(mult = c(0, 0.05))
+  ) +
+  scale_y_discrete(
+    labels = function(x) {
+      vapply(x, function(s) paste(strwrap(s, 50), collapse = "\n"), character(1))
+    }
+  ) +
+  labs(
+    title = "Figure 2. Top 10 Scopus Subject Areas",
+    subtitle = figure2_subtitle,
+    x = "Number of Articles",
+    y = NULL,
+    caption = source_note
+  ) +
+  theme_minimal(base_size = 14) +
+  theme(
+    plot.title.position = "plot",
+    plot.caption.position = "plot",
+    plot.title = element_text(size = 18, face = "bold", colour = "#172B4D",
+                              margin = margin(b = 6)),
+    plot.subtitle = element_text(size = 13, colour = "#404040",
+                                 margin = margin(b = 16)),
+    axis.text.x = element_text(size = 11, colour = "#202020",
+                               margin = margin(t = 6)),
+    axis.text.y = element_text(size = 11, colour = "#202020",
+                               margin = margin(r = 8)),
+    axis.title.x = element_text(size = 12, face = "bold",
+                                margin = margin(t = 12)),
+    plot.caption = element_text(size = 9, colour = "#404040", hjust = 0,
+                                margin = margin(t = 12)),
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor = element_blank(),
+    panel.grid.major.x = element_line(colour = "#E0E0E0", linewidth = 0.4),
+    plot.background = element_rect(fill = "white", colour = NA),
+    plot.margin = margin(20, 28, 16, 20)
+  )
+
+figure2
+```
+
+# 9. Save Results
+
+```{r save-results}
+
+# ============================================================
+# 9. SAVE RESULTS
+# ============================================================
+
+# Create output directory
+output_dir <- params$output_dir
+
+dir.create(
+  output_dir,
+  recursive = TRUE,
+  showWarnings = FALSE
+)
+
+# ------------------------------------------------------------
+# Save Figure 1: Annual Publication Trends
+# ------------------------------------------------------------
+
+ggsave(
+  filename = file.path(
+    output_dir,
+    "figure1_annual_trends.png"
+  ),
+  plot = figure1,
+  width = 10,
+  height = 6.5,
+  dpi = 300,
+  device = ragg::agg_png
+)
+
+cat("Figure 1 saved successfully.\n")
+
+
+# ------------------------------------------------------------
+# Save Table 1 and Figure 2
+# ------------------------------------------------------------
+
+write.csv(
+  table1,
+  file.path(
+    output_dir,
+    "table1_subject_areas.csv"
+  ),
+  row.names = FALSE
+)
+
+ggsave(
+  filename = file.path(
+    output_dir,
+    "figure2_top10_subject_areas.png"
+  ),
+  plot = figure2,
+  width = 10,
+  height = 6.5,
+  dpi = 300,
+  device = ragg::agg_png
+)
+
+cat("Table 1 and Figure 2 saved successfully.\n")
+```
+
+# 10. Interpretation
+
+This analysis describes publication counts for articles
+matching the selected Scopus search query.
+
+The annual trend shows how the number of matching
+publications changed between `r start_year` and `r end_year`.
+
+The subject-area analysis identifies the Scopus categories
+associated with the largest numbers of matching articles.
+
+These results do not establish causal relationships
+or measure the overall growth of scientific interest in AI.
+
+# 11. Limitations
+
+Several limitations should be considered.
+
+First, the search includes only publications matching
+the selected query.
+
+Second, Scopus subject-area classifications are
+associated with publication sources and may not
+represent the primary topic of each individual article.
+
+Third, a publication may be classified under multiple
+subject areas.
+
+Fourth, Scopus coverage and indexing can change
+over time.
+
+Finally, the analysis is descriptive and does not
+establish causal relationships.
+
+# 12. Session Information
+
+```{r session-info}
+sessionInfo()
+```
