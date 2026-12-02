@@ -448,7 +448,80 @@ over time.
 Finally, the analysis is descriptive and does not
 establish causal relationships.
 
-# 12. Session Information
+# 12. Reproducibility Framework and Project Management
+
+This report is the output of a small reproducibility framework. The
+framework is designed so that anyone with the repository can rebuild
+every table, figure and this web page with one command, and can see
+how the project is organised and managed.
+
+**From `data/` to `code/` to `results/`.** The workflow moves in one
+direction. The three input files in `data/` (`year_totals.csv`,
+`subject_totals.csv` and `search_info.csv`) contain synthetic example
+data and are never changed by the code. The scripts in `code/` read
+these files: `validate_data.R` imports and checks them, and
+`scopus_ai_analysis.Rmd` produces the analysis. All outputs are
+written to `results/`: this report, Table 1 as a CSV file, the two
+figures as PNG files, and a record of the R session. The report is
+then copied to `docs/index.html`, which GitHub Pages publishes as
+this website.
+
+**`run_all.R`.** This script in the project root runs the whole
+workflow with `Rscript run_all.R`. It finds the project folder,
+activates renv and warns if the installed packages do not match
+`renv.lock`, and checks that the required packages and pandoc are
+available. It never installs anything. It then validates all inputs
+*before* any output is touched, and it accepts only data marked as
+`EXAMPLE`. After that, it deletes only the known generated files,
+renders this report into `results/`, checks that every expected
+output exists and is not empty, and saves `session_info.txt`. Only
+then does it copy the report to `docs/`.
+
+**`renv.lock`.** This file records the R version (4.5.1) and the
+exact version and source of each of the 43 R packages used by the
+project, such as rmarkdown, knitr, ggplot2, scales and ragg. Running
+`renv::restore()` installs these same versions into a project library,
+so another user works with the same software. Pandoc is not managed by
+renv, so its version is documented separately in the README.
+
+**README files.** The root `README.md` explains the purpose of the
+project, the synthetic-data policy, the requirements, the quick-start
+commands and the results of the reproducibility tests. Each folder
+also has its own README. `code/README.md` describes the report
+sections, parameters and validation checks. `data/README.md` is a
+data dictionary for the three CSV files. `results/README.md` lists
+every generated file and explains that these files must not be edited
+by hand. `docs/README.md` and `renv/README.md` explain the website
+folder and the package-management files.
+
+**`PLAN.md`.** This file contains the reproducibility audit of the
+original project. It lists the problems found (for example, missing
+package versions, no single command to rebuild outputs, and weak
+input validation), rates them by severity, and sets out an eight-step
+implementation plan with acceptance criteria. An implementation-status
+note at the top records which steps have been completed.
+
+**Git and GitHub.** The project is a Git repository, so every change
+to the code, data and documentation is recorded as a commit that can
+be reviewed or reversed. The repository is stored on GitHub, which
+keeps a shared copy of the full history and hosts this website through
+GitHub Pages from the `docs/` folder. The `.gitignore` file prevents
+files that should not be shared, such as raw Scopus exports, the renv
+package library and system files, from being committed.
+
+**Why this matters for documentation, maintenance and collaboration.**
+Together, these tools make the project easier to manage. The fixed
+folder structure and the README files tell a new contributor where
+each file belongs and what it does. `run_all.R` replaces manual steps
+with one command, so outputs are always produced the same way and
+outdated files do not remain. `renv.lock` reduces "it works on my
+computer" problems when several people use different machines. Input
+validation stops the workflow with a clear message when a data file
+is wrong. Finally, Git and GitHub let several contributors work on the
+same project, see who changed what and when, and return to an earlier
+version if a change causes a problem.
+
+# 13. Session Information
 
 ```{r session-info}
 sessionInfo()

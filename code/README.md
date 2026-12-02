@@ -31,7 +31,8 @@ Rscript run_all.R
 | 8 | Figure 2 | Top 10 subject areas bar chart. Saved as `results/figure2_top10_subject_areas.png` |
 | 9 | Save Results | Writes the files above |
 | 10–11 | Interpretation, Limitations | Text |
-| 12 | Session Information | `sessionInfo()` |
+| 12 | Reproducibility Framework and Project Management | Text: the `data/` → `code/` → `results/` workflow, `run_all.R`, `renv.lock`, the README files, `PLAN.md`, and Git/GitHub |
+| 13 | Session Information | `sessionInfo()` |
 
 ## Parameters (YAML `params`)
 

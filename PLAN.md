@@ -5,7 +5,14 @@
 **Audit date:** 2026-11-30
 **Data used for this audit:** synthetic example data only (`data_status = EXAMPLE`). No real Scopus data was accessed or copied.
 
-> **Implementation status (updated 2026-11-30):** Steps 1–6 are implemented. Step 7 (clean-environment test) was run on this machine with package downloads blocked; see "Reproducibility test results" in `README.md`. Step 8 (Git/GitHub) has **not** been started. The sections below are the original audit, kept as written.
+> **Implementation status (updated 2026-12-02):** All eight steps are implemented.
+>
+> - Steps 1–6 were implemented on 2026-11-30.
+> - Step 7 (clean-environment test) was run on this machine with package downloads blocked; see "Reproducibility test results" in `README.md`. The online `renv::restore()` path on a different computer has still not been tested.
+> - Step 8 (Git/GitHub) is complete. The repository was initialized, committed and pushed to GitHub (`agustinuseltons-commits/scopus-ai-reproducibility`, branch `main`), and GitHub Pages is deployed from `main` / `docs`: <https://agustinuseltons-commits.github.io/scopus-ai-reproducibility/>.
+> - On 2026-12-02, a "Reproducibility Framework and Project Management" section was added to the report (and therefore to the website), and short READMEs were added to `docs/` and `renv/`.
+>
+> The sections below are the original audit and plan, kept as written. Statements such as "not a Git repository yet" or "none of these steps has been implemented yet" describe the project **at the time of the audit**, not its current state. The deliverables checklist in Section 6 has been ticked to show the current state.
 >
 > Differences from the plan: (1) validation lives in `code/validate_data.R`, shared by the Rmd and `run_all.R`; (2) the repository is stricter than planned and accepts **only** `data_status = EXAMPLE`; (3) `ragg` was added as an explicit graphics device so the figures are identical across environments; (4) `shiny` is listed in renv's `ignored.packages`, because renv assumes any parameterized Rmd needs it but rendering does not.
 
@@ -224,11 +231,13 @@ Add `.DS_Store`, `renv/library/`, `renv/staging/`, `code/*.html`, `code/*_files/
 
 ## 6. Deliverables checklist (target end state)
 
-- [ ] `run_all.R`
-- [ ] `README.md`, `code/README.md`, `data/README.md`, `results/README.md`
-- [ ] `renv.lock`, `renv/`, `.Rprofile`
-- [ ] `docs/index.html`, `docs/.nojekyll`
-- [ ] Updated `.gitignore`
-- [ ] Hardened validation in `code/scopus_ai_analysis.Rmd`
-- [ ] Clean-environment test recorded in the README
-- [ ] Git repository on GitHub, with Pages enabled
+- [x] `run_all.R`
+- [x] `README.md`, `code/README.md`, `data/README.md`, `results/README.md`
+- [x] `renv.lock`, `renv/`, `.Rprofile`
+- [x] `docs/index.html`, `docs/.nojekyll`
+- [x] Updated `.gitignore`
+- [x] Hardened validation in `code/scopus_ai_analysis.Rmd`
+- [x] Clean-environment test recorded in the README
+- [x] Git repository on GitHub, with Pages enabled
+
+*Checklist status as of 2026-12-02. The clean-environment test was run on one machine only (see the test limitations in `README.md`).*

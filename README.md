@@ -32,7 +32,8 @@ renv::restore()
 Rscript run_all.R
 ```
 
-Then open `results/scopus_ai_analysis.html`.
+Then open `results/scopus_ai_analysis.html`, or view the published report at
+<https://agustinuseltons-commits.github.io/scopus-ai-reproducibility/>.
 
 ## Requirements
 
@@ -51,11 +52,11 @@ scopus-ai-reproducibility/
 ├── PLAN.md              Reproducibility audit and improvement plan
 ├── renv.lock            Exact R and package versions
 ├── .Rprofile            Activates renv when R starts in this folder
-├── renv/                renv activation script and settings (library is not versioned)
+├── renv/                renv activation script and settings (library is not versioned) → see renv/README.md
 ├── code/                Analysis code              → see code/README.md
 ├── data/                Synthetic example inputs   → see data/README.md
 ├── results/             Generated outputs          → see results/README.md
-└── docs/                GitHub Pages site (copy of the report)
+└── docs/                GitHub Pages site (copy of the report) → see docs/README.md
 ```
 
 ## What `run_all.R` does
@@ -124,6 +125,6 @@ Negative test cases. Each produced the error message shown, abbreviated:
 | Item | Status |
 |---|---|
 | Hardened validation, `run_all.R`, READMEs, `renv.lock`, `docs/`, `.gitignore` | Done |
-| Git repository and GitHub remote | **Not done yet** (to be set up separately) |
-| GitHub Pages enabled | **Not done yet**. After pushing: Settings → Pages → Deploy from branch → `main` / `/docs` |
+| Git repository and GitHub remote | Done: <https://github.com/agustinuseltons-commits/scopus-ai-reproducibility> (branch `main`) |
+| GitHub Pages enabled | Done: <https://agustinuseltons-commits.github.io/scopus-ai-reproducibility/> (deployed from `main` / `/docs`) |
 | License | Not chosen yet |

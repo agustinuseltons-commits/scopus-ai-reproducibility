@@ -364,7 +364,7 @@ display: none;
 <h1 class="title toc-ignore">Mapping Artificial Intelligence Research
 Across Scopus Subject Areas, 2020–2025</h1>
 <h4 class="author">Agustinus Elton Sesa</h4>
-<h4 class="date">Rendered on 2026-11-30</h4>
+<h4 class="date">Rendered on 2026-12-02</h4>
 
 </div>
 
@@ -390,7 +390,9 @@ Results</a></li>
 <li><a href="#interpretation" id="toc-interpretation">10.
 Interpretation</a></li>
 <li><a href="#limitations" id="toc-limitations">11. Limitations</a></li>
-<li><a href="#session-information" id="toc-session-information">12.
+<li><a href="#reproducibility-framework-and-project-management" id="toc-reproducibility-framework-and-project-management">12.
+Reproducibility Framework and Project Management</a></li>
+<li><a href="#session-information" id="toc-session-information">13.
 Session Information</a></li>
 </ul>
 </div>
@@ -990,8 +992,82 @@ areas.</p>
 <p>Finally, the analysis is descriptive and does not establish causal
 relationships.</p>
 </div>
+<div id="reproducibility-framework-and-project-management" class="section level1">
+<h1>12. Reproducibility Framework and Project Management</h1>
+<p>This report is the output of a small reproducibility framework. The
+framework is designed so that anyone with the repository can rebuild
+every table, figure and this web page with one command, and can see how
+the project is organised and managed.</p>
+<p><strong>From <code>data/</code> to <code>code/</code> to
+<code>results/</code>.</strong> The workflow moves in one direction. The
+three input files in <code>data/</code> (<code>year_totals.csv</code>,
+<code>subject_totals.csv</code> and <code>search_info.csv</code>)
+contain synthetic example data and are never changed by the code. The
+scripts in <code>code/</code> read these files:
+<code>validate_data.R</code> imports and checks them, and
+<code>scopus_ai_analysis.Rmd</code> produces the analysis. All outputs
+are written to <code>results/</code>: this report, Table 1 as a CSV
+file, the two figures as PNG files, and a record of the R session. The
+report is then copied to <code>docs/index.html</code>, which GitHub
+Pages publishes as this website.</p>
+<p><strong><code>run_all.R</code>.</strong> This script in the project
+root runs the whole workflow with <code>Rscript run_all.R</code>. It
+finds the project folder, activates renv and warns if the installed
+packages do not match <code>renv.lock</code>, and checks that the
+required packages and pandoc are available. It never installs anything.
+It then validates all inputs <em>before</em> any output is touched, and
+it accepts only data marked as <code>EXAMPLE</code>. After that, it
+deletes only the known generated files, renders this report into
+<code>results/</code>, checks that every expected output exists and is
+not empty, and saves <code>session_info.txt</code>. Only then does it
+copy the report to <code>docs/</code>.</p>
+<p><strong><code>renv.lock</code>.</strong> This file records the R
+version (4.5.1) and the exact version and source of each of the 43 R
+packages used by the project, such as rmarkdown, knitr, ggplot2, scales
+and ragg. Running <code>renv::restore()</code> installs these same
+versions into a project library, so another user works with the same
+software. Pandoc is not managed by renv, so its version is documented
+separately in the README.</p>
+<p><strong>README files.</strong> The root <code>README.md</code>
+explains the purpose of the project, the synthetic-data policy, the
+requirements, the quick-start commands and the results of the
+reproducibility tests. Each folder also has its own README.
+<code>code/README.md</code> describes the report sections, parameters
+and validation checks. <code>data/README.md</code> is a data dictionary
+for the three CSV files. <code>results/README.md</code> lists every
+generated file and explains that these files must not be edited by hand.
+<code>docs/README.md</code> and <code>renv/README.md</code> explain the
+website folder and the package-management files.</p>
+<p><strong><code>PLAN.md</code>.</strong> This file contains the
+reproducibility audit of the original project. It lists the problems
+found (for example, missing package versions, no single command to
+rebuild outputs, and weak input validation), rates them by severity, and
+sets out an eight-step implementation plan with acceptance criteria. An
+implementation-status note at the top records which steps have been
+completed.</p>
+<p><strong>Git and GitHub.</strong> The project is a Git repository, so
+every change to the code, data and documentation is recorded as a commit
+that can be reviewed or reversed. The repository is stored on GitHub,
+which keeps a shared copy of the full history and hosts this website
+through GitHub Pages from the <code>docs/</code> folder. The
+<code>.gitignore</code> file prevents files that should not be shared,
+such as raw Scopus exports, the renv package library and system files,
+from being committed.</p>
+<p><strong>Why this matters for documentation, maintenance and
+collaboration.</strong> Together, these tools make the project easier to
+manage. The fixed folder structure and the README files tell a new
+contributor where each file belongs and what it does.
+<code>run_all.R</code> replaces manual steps with one command, so
+outputs are always produced the same way and outdated files do not
+remain. <code>renv.lock</code> reduces “it works on my computer”
+problems when several people use different machines. Input validation
+stops the workflow with a clear message when a data file is wrong.
+Finally, Git and GitHub let several contributors work on the same
+project, see who changed what and when, and return to an earlier version
+if a change causes a problem.</p>
+</div>
 <div id="session-information" class="section level1">
-<h1>12. Session Information</h1>
+<h1>13. Session Information</h1>
 <pre class="r"><code>sessionInfo()</code></pre>
 <pre><code>## R version 4.5.1 (2025-06-13)
 ## Platform: aarch64-apple-darwin20
